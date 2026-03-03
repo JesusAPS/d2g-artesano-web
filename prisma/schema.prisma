@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  name          String?
+  password      String?
+  role          Role         @default(USER)
+  bio           String?
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  zodiacSignId  String?
+  dateOfBirth   DateTime?
+  coursesTaught Course[]     @relation("InstructorCourses")
+  enrollments   Enrollment[]
+  progress      Progress[]
+  zodiacSign    ZodiacSign?  @relation(fields: [zodiacSignId], references: [id])
+  orders        Order[]
+
+  @@map("users")
+}
+
+model ZodiacSign {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  element     String
+  planet      String
+  strength    String
+  description String
+  createdAt   DateTime @default(now())
+  users       User[]
+
+  @@map("zodiac_signs")
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  description  String
+  imageUrl     String?
+  price        Float
+  isPublished  Boolean      @default(false)
+  level        Level        @default(BEGINNER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  instructorId String
+  instructor   User         @relation("InstructorCourses", fields: [instructorId], references: [id])
+  enrollments  Enrollment[]
+  modules      Module[]
+  orders       Order[]
+
+  @@index([instructorId])
+  @@map("courses")
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  title     String
+  order     Int
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lessons   Lesson[]
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, order])
+  @@index([courseId])
+  @@map("modules")
+}
+
+model Lesson {
+  id          String     @id @default(cuid())
+  title       String
+  content     String?
+  description String?
+  videoUrl    String?
+  duration    Int
+  order       Int
+  isFree      Boolean    @default(false)
+  moduleId    String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  module      Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    Progress[]
+
+  @@unique([moduleId, order])
+  @@index([moduleId])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  userId        String
+  courseId      String
+  amount        Float
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  proofUrl      String? // For manual payments (Zinli/Pago Movil)
+  externalId    String? // For MercadoPago preference ID
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([userId])
+}
+
+enum Role {
+  USER
+  INSTRUCTOR
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PaymentMethod {
+  MERCADO_PAGO
+  ZINLI
+  PAGO_MOVIL
+  BINANCE
+  ZELLE
+  OTHER
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model Progress {
+  id          String    @id @default(cuid())
+  userId      String
+  lessonId    String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  lesson      Lesson    @relation(fields: [lessonId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+  @@map("progress")
+}
