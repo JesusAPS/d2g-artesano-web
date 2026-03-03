@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*Colors // Colores */
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  /* Cosmic & Gold Theme */
+  --background: #0f0a1e;
+  /* Deep Cosmic Indigo */
+  --foreground: #f8fafc;
+  /* Slate 50 */
+
+  --primary: #c0a062;
+  /* Spiritual Gold */
+  --primary-foreground: #0f0a1e;
+
+  --secondary: #2d2445;
+  /* Muted Indigo */
+  --secondary-foreground: #e2e8f0;
+
+  --muted: #1e1635;
+  --muted-foreground: #94a3b8;
+
+  --accent: #4c3a75;
+  /* Vibrant Violet */
+  --accent-foreground: #ffffff;
+
+  --destructive: #7f1d1d;
+  --destructive-foreground: #fef2f2;
+
+  --border: #2d2445;
+  --input: #2d2445;
+  --ring: #c0a062;
+  /* Gold Ring */
+
+  --card: #151025;
+  /* Slightly lighter than bg */
+  --card-foreground: #f8fafc;
+
+  --radius: 0.75rem;
+}
+
+body {
+  background-color: var(--background);
+  background-image: radial-gradient(circle at 50% 0%, #1e1635 0%, var(--background) 60%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
